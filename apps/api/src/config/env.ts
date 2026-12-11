@@ -25,7 +25,7 @@ const schema = z.object({
   MAX_UPLOAD_MB: z.coerce.number().positive().default(25),
   MAX_DOCS_PER_USER: z.coerce.number().int().positive().default(50),
   MAX_PAGES: z.coerce.number().int().positive().default(600),
-  MIN_RELEVANCE: z.coerce.number().min(0).max(1).default(0.4),
+  MIN_RELEVANCE: z.coerce.number().min(0).max(1).default(0.5),
   TOP_K: z.coerce.number().int().min(1).max(20).default(8),
 });
 

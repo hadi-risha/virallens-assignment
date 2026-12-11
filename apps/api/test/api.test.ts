@@ -130,6 +130,20 @@ run('API (needs TEST_MONGODB_URI)', () => {
     expect(events.some((e: { type: string }) => e.type === 'delta')).toBe(true);
   });
 
+  it('ranks by meaning, not just keywords (vector scores are real numbers)', async () => {
+    const a = await signup('jules@example.com');
+    const id = await upload(a, 'hr.txt', 'Staff members are entitled to twenty five vacation days every year, and unused days expire in March.');
+    await waitReady(a, id);
+    const { retrieve } = await import('../src/services/retrieval.js');
+    const { User } = await import('../src/models/user.js');
+    const user = await User.findOne({ email: 'jules@example.com' });
+    // No word in common with the document: only embeddings can connect these.
+    const hit = await retrieve({ userId: user!._id, query: 'How many days off do employees get annually?' });
+    expect(hit.passages[0]?.score ?? 0).toBeGreaterThan(0.4);
+    const miss = await retrieve({ userId: user!._id, query: 'What is the capital of France?' });
+    expect(miss.passages).toHaveLength(0);
+  });
+
   it('flags an answer that carries no citation, and shows nothing when the model says it cannot answer', async () => {
     const a = await signup('dan@example.com');
     const id = await upload(a, 'policy.txt', 'Employees receive 25 days of paid annual leave each calendar year.');

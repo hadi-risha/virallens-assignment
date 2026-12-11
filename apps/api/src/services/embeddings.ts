@@ -36,8 +36,19 @@ export async function embed(texts: string[], kind: 'passage' | 'query'): Promise
 }
 
 export const toBuffer = (v: Float32Array): Buffer => Buffer.from(v.buffer, v.byteOffset, v.byteLength);
-export const fromBuffer = (b: Buffer): Float32Array =>
-  new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+/**
+ * Reads a stored vector. Mongoose documents give a Buffer, but `.lean()` queries return the
+ * driver's Binary wrapper, so accept both. Anything else is a bug, not an empty vector.
+ */
+export function fromStored(raw: unknown): Float32Array {
+  const bytes: Uint8Array | undefined = Buffer.isBuffer(raw)
+    ? raw
+    : raw && typeof raw === 'object' && 'buffer' in raw
+      ? ((raw as { buffer: Uint8Array }).buffer)
+      : undefined;
+  if (!bytes || bytes.byteLength % 4 !== 0 || bytes.byteLength === 0) throw new Error('Stored embedding is unreadable');
+  return new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+}
 
 export function dot(a: Float32Array, b: Float32Array): number {
   let sum = 0;

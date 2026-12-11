@@ -2,7 +2,7 @@ import type { Types } from 'mongoose';
 import { env } from '../config/env.js';
 import { Chunk } from '../models/chunk.js';
 import { DocumentModel } from '../models/document.js';
-import { dot, embed, fromBuffer } from './embeddings.js';
+import { dot, embed, fromStored } from './embeddings.js';
 
 export interface Passage {
   chunkId: string;
@@ -60,7 +60,7 @@ export async function retrieve(params: {
 
   const vectorScores = new Map<string, number>();
   for await (const c of Chunk.find(scope).select('embedding').lean().cursor()) {
-    vectorScores.set(String(c._id), dot(queryVec!, fromBuffer(c.embedding as unknown as Buffer)));
+    vectorScores.set(String(c._id), dot(queryVec!, fromStored(c.embedding)));
   }
   const vectorRanked = [...vectorScores.entries()].sort((a, b) => b[1] - a[1]).slice(0, CANDIDATES);
 
@@ -83,7 +83,7 @@ export async function retrieve(params: {
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id)
     // Drop clearly unrelated passages instead of handing the model noise to cite.
-    .filter((id) => (vectorScores.get(id) ?? 0) >= env.MIN_RELEVANCE * 0.75 || keywordIds.has(id))
+    .filter((id) => (vectorScores.get(id) ?? 0) >= env.MIN_RELEVANCE * 0.9 || keywordIds.has(id))
     .slice(0, topK);
 
   // Nothing close in meaning and no exact-word match: say so rather than guess.
