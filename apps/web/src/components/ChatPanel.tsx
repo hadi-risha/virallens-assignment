@@ -37,15 +37,16 @@ export function ChatPanel({
   const hasReady = documents.some((d) => d.currentVersion !== null);
 
   useEffect(() => {
+    // A chat we just created is already on screen and mid-stream: leave it alone.
+    if (conversationId && justCreated.current === conversationId) {
+      justCreated.current = null;
+      return;
+    }
     abortRef.current?.abort();
     setStream(null);
     setError(null);
     if (!conversationId) {
       setMessages([]);
-      return;
-    }
-    if (justCreated.current === conversationId) {
-      justCreated.current = null;
       return;
     }
     let cancelled = false;

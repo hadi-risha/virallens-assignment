@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { chunkDocument } from '../src/services/chunker.js';
-import { buildLines, linesToBlocks } from '../src/services/parsing/pdf.js';
+import { buildLines, linesToBlocks, parsePdf } from '../src/services/parsing/pdf.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { sniffFileKind } from '../src/services/parsing/index.js';
 import { cleanText } from '../src/lib/sanitize.js';
 import { scanForInjection } from '../src/services/injection.js';
@@ -106,5 +108,29 @@ describe('citation verification', () => {
 
   it('strips markers for history', () => {
     expect(stripCitations('It is 12 months [1][2].')).toBe('It is 12 months .');
+  });
+});
+
+describe('real PDF (samples/supply-agreement-v1.pdf)', () => {
+  const file = fileURLToPath(new URL('../../../samples/supply-agreement-v1.pdf', import.meta.url));
+
+  it('recovers the price table across pages with its header', async () => {
+    const parsed = await parsePdf(readFileSync(file));
+    expect(parsed.pageCount).toBe(3);
+    const tables = parsed.pages.flatMap((p) => p.blocks.filter((b) => b.kind === 'table'));
+    expect(tables.length).toBeGreaterThanOrEqual(2);
+    expect(tables[0]!.text.split('\n')[0]).toBe('Part number | Description | Unit price (EUR) | Min. order | Lead time (days)');
+    expect(tables.map((t) => t.text).join('\n')).toContain('NW-1050 | Component type 50 | 79.50 | 50 | 13');
+  });
+
+  it('keeps page numbers and the header on every table chunk', async () => {
+    const chunks = chunkDocument((await parsePdf(readFileSync(file))).pages);
+    const tableChunks = chunks.filter((c) => c.text.startsWith('Part number |'));
+    expect(tableChunks.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(chunks.map((c) => c.page))).toEqual(new Set([1, 2, 3]));
+  });
+
+  it('rejects a PDF with no text layer with a clear reason', async () => {
+    await expect(parsePdf(Buffer.from('%PDF-1.4\n%%EOF'))).rejects.toThrow(/could not be read|No selectable text/);
   });
 });

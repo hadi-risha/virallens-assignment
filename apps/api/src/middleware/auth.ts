@@ -21,14 +21,14 @@ export function setSessionCookie(res: Response, userId: string): void {
   res.cookie(SESSION_COOKIE, signSession(userId), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.isProd,
+    secure: env.cookieSecure,
     maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
     path: '/',
   });
 }
 
 export function clearSessionCookie(res: Response): void {
-  res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', secure: env.isProd, path: '/' });
+  res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', secure: env.cookieSecure, path: '/' });
 }
 
 /** Every route that touches user data sits behind this. The user id only ever comes from the signed cookie. */

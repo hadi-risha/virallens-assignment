@@ -9,3 +9,6 @@ dist/
 coverage/
 .cache/
 graphify-out/cache/
+*.tsbuildinfo
+next-env.d.ts
+apps/web/AGENTS.md

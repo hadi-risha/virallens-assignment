@@ -38,6 +38,8 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   isProd: parsed.data.NODE_ENV === 'production',
+  // Secure cookies need https. Following WEB_ORIGIN keeps plain-http local Docker runs working.
+  cookieSecure: parsed.data.WEB_ORIGIN.startsWith('https://'),
   // Empty strings from .env files should count as "not set".
   ANTHROPIC_API_KEY: parsed.data.ANTHROPIC_API_KEY || undefined,
 };
