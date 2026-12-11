@@ -12,3 +12,4 @@ graphify-out/cache/
 *.tsbuildinfo
 next-env.d.ts
 apps/web/AGENTS.md
+graphify-out/
