@@ -1,0 +1,17 @@
+{
+  "name": "virallens-assignment",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chat with your documents: upload files, ask questions, get answers with citations.",
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "test": "npm run test -w apps/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
