@@ -71,7 +71,7 @@ conversationsRouter.patch('/:id', async (req, res) => {
   const update: Record<string, unknown> = {};
   if (body.title) update.title = body.title;
   if (body.documentIds) update.documentIds = await resolveScope(req.userId, body.documentIds);
-  const convo = await Conversation.findOneAndUpdate({ _id: id, userId: req.userId }, { $set: update }, { new: true }).lean();
+  const convo = await Conversation.findOneAndUpdate({ _id: id, userId: req.userId }, { $set: update }, { returnDocument: 'after' }).lean();
   if (!convo) throw notFound('Conversation');
   res.json({ conversation: toDto(convo) });
 });

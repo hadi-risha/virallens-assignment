@@ -4,7 +4,8 @@ import { z } from 'zod';
 
 // Load the repo-root .env when running locally. In Docker/hosting the
 // variables are already in the environment, so a missing file is fine.
-for (const candidate of [resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')]) {
+const candidates = process.env.NODE_ENV === 'test' ? [] : [resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')];
+for (const candidate of candidates) {
   if (existsSync(candidate)) {
     process.loadEnvFile(candidate);
     break;

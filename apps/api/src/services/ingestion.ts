@@ -72,7 +72,7 @@ export async function runIngestion(job: IngestionJob): Promise<void> {
         },
         $max: { currentVersion: version },
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!swapped) {
