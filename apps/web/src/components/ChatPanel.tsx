@@ -12,6 +12,7 @@ const SUGGESTIONS = ['Summarise the key points of my documents', 'What deadlines
 
 export function ChatPanel({
   conversationId,
+  reloadKey,
   conversation,
   documents,
   onCreated,
@@ -19,6 +20,8 @@ export function ChatPanel({
   onGoToDocuments,
 }: {
   conversationId: string | null;
+  /** Changes when the open chat's saved messages were altered elsewhere (e.g. a document was deleted). */
+  reloadKey: number;
   conversation?: Conversation;
   documents: DocumentItem[];
   onCreated: (c: Conversation) => void;
@@ -58,7 +61,7 @@ export function ChatPanel({
     return () => {
       cancelled = true;
     };
-  }, [conversationId]);
+  }, [conversationId, reloadKey]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });

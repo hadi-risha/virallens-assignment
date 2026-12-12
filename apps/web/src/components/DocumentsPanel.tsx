@@ -15,7 +15,15 @@ interface Notice {
   text: string;
 }
 
-export function DocumentsPanel({ documents, onChanged }: { documents: DocumentItem[]; onChanged: (doc?: DocumentItem) => void }) {
+export function DocumentsPanel({
+  documents,
+  onChanged,
+  onDeleted,
+}: {
+  documents: DocumentItem[];
+  onChanged: (doc?: DocumentItem) => void;
+  onDeleted: () => void;
+}) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState<string[]>([]);
@@ -65,6 +73,7 @@ export function DocumentsPanel({ documents, onChanged }: { documents: DocumentIt
     try {
       await api.delete(`/api/documents/${toDelete.id}`);
       onChanged();
+      onDeleted();
       setToDelete(null);
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Could not delete the document.');

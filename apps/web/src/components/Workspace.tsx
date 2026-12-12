@@ -63,6 +63,12 @@ export function Workspace() {
     },
     [refreshDocs],
   );
+  // Deleting a document rewrites past answers on the server, so reload the open chat to show that.
+  const [chatReload, setChatReload] = useState(0);
+  const onDocDeleted = useCallback(() => {
+    setChatReload((n) => n + 1);
+    void refreshConvos();
+  }, [refreshConvos]);
   const onChatChanged = useCallback(() => void refreshConvos(), [refreshConvos]);
   const onCreated = useCallback(
     (c: Conversation) => {
@@ -179,7 +185,7 @@ export function Workspace() {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-3" role="tabpanel">
         {tab === 'docs' ? (
-          <DocumentsPanel documents={documents} onChanged={onDocsChanged} />
+          <DocumentsPanel documents={documents} onChanged={onDocsChanged} onDeleted={onDocDeleted} />
         ) : conversations.length === 0 ? (
           <p className="px-1 text-sm text-muted">Your conversations will show up here.</p>
         ) : (
@@ -225,6 +231,7 @@ export function Workspace() {
 
       <ChatPanel
         conversationId={activeId}
+        reloadKey={chatReload}
         conversation={active}
         documents={documents}
         onCreated={onCreated}
