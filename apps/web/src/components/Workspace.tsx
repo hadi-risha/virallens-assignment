@@ -49,6 +49,20 @@ export function Workspace() {
 
   const { mutate: refreshConvos } = convos;
   const { mutate: refreshDocs } = docs;
+  // Show an uploaded file straight away from the server's reply, then let the refresh confirm it.
+  const onDocsChanged = useCallback(
+    (doc?: DocumentItem) => {
+      if (!doc) return void refreshDocs();
+      void refreshDocs(
+        (current) => {
+          const rest = (current?.documents ?? []).filter((d) => d.id !== doc.id);
+          return { documents: [doc, ...rest] };
+        },
+        { revalidate: true },
+      );
+    },
+    [refreshDocs],
+  );
   const onChatChanged = useCallback(() => void refreshConvos(), [refreshConvos]);
   const onCreated = useCallback(
     (c: Conversation) => {
@@ -165,7 +179,7 @@ export function Workspace() {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-3" role="tabpanel">
         {tab === 'docs' ? (
-          <DocumentsPanel documents={documents} onChanged={() => void refreshDocs()} />
+          <DocumentsPanel documents={documents} onChanged={onDocsChanged} />
         ) : conversations.length === 0 ? (
           <p className="px-1 text-sm text-muted">Your conversations will show up here.</p>
         ) : (

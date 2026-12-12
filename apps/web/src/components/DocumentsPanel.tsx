@@ -15,10 +15,10 @@ interface Notice {
   text: string;
 }
 
-export function DocumentsPanel({ documents, onChanged }: { documents: DocumentItem[]; onChanged: () => void }) {
+export function DocumentsPanel({ documents, onChanged }: { documents: DocumentItem[]; onChanged: (doc?: DocumentItem) => void }) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState(0);
+  const [uploading, setUploading] = useState<string[]>([]);
   const [replace, setReplace] = useState<{ file: File; documentId: string; name: string } | null>(null);
   const [toDelete, setToDelete] = useState<DocumentItem | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -31,10 +31,10 @@ export function DocumentsPanel({ documents, onChanged }: { documents: DocumentIt
   async function upload(file: File, documentId?: string) {
     if (file.size > MAX_MB * 1024 * 1024) return notify(`"${file.name}" is larger than ${MAX_MB} MB.`);
     if (!/\.(pdf|docx|txt|md|markdown)$/i.test(file.name)) return notify(`"${file.name}" isn't supported. Use PDF, Word (.docx), text or Markdown.`);
-    setUploading((n) => n + 1);
+    setUploading((names) => [...names, file.name]);
     try {
-      await api.upload(documentId ? `/api/documents/${documentId}/versions` : '/api/documents', file);
-      onChanged();
+      const res = await api.upload<{ document: DocumentItem }>(documentId ? `/api/documents/${documentId}/versions` : '/api/documents', file);
+      onChanged(res?.document);
     } catch (err) {
       if (err instanceof ApiError && err.code === 'DUPLICATE_NAME') {
         setReplace({ file, documentId: String(err.details.documentId), name: file.name });
@@ -42,7 +42,10 @@ export function DocumentsPanel({ documents, onChanged }: { documents: DocumentIt
         notify(err instanceof Error ? `${file.name}: ${err.message}` : `${file.name}: upload failed.`);
       }
     } finally {
-      setUploading((n) => n - 1);
+      setUploading((names) => {
+        const i = names.indexOf(file.name);
+        return i < 0 ? names : [...names.slice(0, i), ...names.slice(i + 1)];
+      });
     }
   }
 
@@ -102,12 +105,20 @@ export function DocumentsPanel({ documents, onChanged }: { documents: DocumentIt
             e.target.value = '';
           }}
         />
-        {uploading > 0 && (
-          <p className="mt-2 flex items-center justify-center gap-2 text-xs text-muted" role="status">
-            <Spinner /> Uploading…
-          </p>
-        )}
       </div>
+
+      {uploading.length > 0 && (
+        <ul className="space-y-2" role="status" aria-live="polite">
+          {uploading.map((name, i) => (
+            <li key={`${name}-${i}`} className="flex items-center gap-2.5 rounded-xl border border-line bg-panel p-3 text-sm">
+              <Spinner className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate" title={name}>
+                Uploading {name}…
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {notices.map((n) => (
         <div key={n.id} role="alert" className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
@@ -118,7 +129,7 @@ export function DocumentsPanel({ documents, onChanged }: { documents: DocumentIt
         </div>
       ))}
 
-      {documents.length === 0 ? (
+      {documents.length === 0 && uploading.length === 0 ? (
         <p className="px-1 text-sm text-muted">No documents yet. Your files are private to your account and are never used to answer anyone else.</p>
       ) : (
         <ul className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1 pb-2">
