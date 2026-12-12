@@ -6,7 +6,7 @@ This is my take-home for ViralLens. It's the first version I would be comfortabl
 
 ## Run it
 
-You need an Anthropic API key for the chat to answer (everything else works without one).
+You need an LLM key for the chat to answer (everything else works without one). An Anthropic key is the default; if you'd rather use a free-tier provider such as Gemini or Groq, see `.env.example` — any OpenAI-compatible API works through `LLM_PROVIDER=openai-compatible`.
 
 **With Docker (one command)**
 
@@ -134,3 +134,4 @@ Treating file contents as data is the main defence, in layers:
 - Environment variables are validated at startup (`apps/api/src/config/env.ts`); the server refuses to boot with a missing or short `JWT_SECRET`.
 - No secrets are in the repo. `.env` is ignored; `.env.example` lists what's needed.
 - How I used AI while building this, including a bug it introduced and how I found it, is in [docs/AI-SETUP.md](docs/AI-SETUP.md). The demo outline is in [docs/DEMO.md](docs/DEMO.md).
+- Hosting steps and free-tier model options: [docs/DEPLOY.md](docs/DEPLOY.md)

@@ -21,6 +21,11 @@ const schema = z.object({
   TRUST_PROXY: z.coerce.number().int().default(0),
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default('claude-opus-5-5'),
+  // Optional: use any OpenAI-compatible chat API instead of Anthropic (Gemini, Groq, OpenRouter, Ollama...).
+  LLM_PROVIDER: z.enum(['anthropic', 'openai-compatible']).default('anthropic'),
+  LLM_BASE_URL: z.string().optional(),
+  LLM_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().optional(),
   EMBEDDING_MODEL: z.string().default('Xenova/bge-small-en-v1.5'),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(25),
   MAX_DOCS_PER_USER: z.coerce.number().int().positive().default(50),
@@ -42,4 +47,7 @@ export const env = {
   cookieSecure: parsed.data.WEB_ORIGIN.startsWith('https://'),
   // Empty strings from .env files should count as "not set".
   ANTHROPIC_API_KEY: parsed.data.ANTHROPIC_API_KEY || undefined,
+  LLM_BASE_URL: parsed.data.LLM_BASE_URL || undefined,
+  LLM_API_KEY: parsed.data.LLM_API_KEY || undefined,
+  LLM_MODEL: parsed.data.LLM_MODEL || undefined,
 };
